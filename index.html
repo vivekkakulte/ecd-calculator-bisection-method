@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Concentric Annulus ECD Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main>
+    <h1>ECD Calculator – Concentric Annulus</h1>
+    <div class="muted">Bingham Plastic & Power Law · SI/field inputs converted internally to consistent SI units ·
+      Educational engineering calculator</div>
+    <div class="panel">
+      <h2>1. Well and operating inputs</h2>
+      <div class="grid">
+        <label>Mud weight (ppg)<input id="mw" type="number" step=".1" value="10.5"></label>
+        <label>Flow rate (gpm)<input id="q" type="number" value="400"></label>
+        <label>Hole / casing ID (in)<input id="dh" type="number" step=".001" value="8.5"></label>
+        <label>Drill-pipe OD (in)<input id="dp" type="number" step=".001" value="5"></label>
+        <label>Vertical depth TVD (ft)<input id="tvd" type="number" value="10000"></label>
+        <label>Annular section length (ft)<input id="len" type="number" value="10000"></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>2. Rheometer readings</h2>
+      <div class="grid">
+        <label>θ600 (dial units)<input id="r600" type="number" value="60"></label>
+        <label>θ300 (dial units)<input id="r300" type="number" value="40"></label>
+        <label>θ3 (dial units)<input id="r3" type="number" value="8"></label>
+      </div>
+      <p class="muted">Use consistent, measured viscometer readings. The 600/300 readings define the conventional
+        two-point Bingham and Power Law fits. θ3 is displayed as a low-shear diagnostic; it is not used in the two-point
+        Power Law fit below.</p>
+      <button id="calc">Calculate ECD</button>
+    </div>
+    <div id="error" class="panel bad" hidden></div>
+    <div id="results" hidden>
+      <div class="panel">
+        <h2>3. Results</h2>
+        <div class="cards" id="metrics"></div>
+      </div>
+      <div class="panel">
+        <h2>4. Model comparison</h2>
+        <div id="comparison"></div>
+      </div>
+      <div class="panel">
+        <h2>5. Calculation trace</h2>
+        <div id="trace"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Model, equations and limitations</h2>
+      <p><b>Geometry:</b> annular area A = π/4(Dh² − Dp²); hydraulic diameter Dhyd = Dh − Dp; mean annular velocity Va =
+        Q/A.</p>
+      <p><b>Bingham Plastic:</b> PV = θ600 − θ300 (cP); YP = 2θ300 − θ600 (lb/100 ft²). Constitutive equation τ = τy +
+        μp γ̇.</p>
+      <p><b>Power Law:</b> n = 3.32 log10(θ600/θ300); K = τ300 / 511ⁿ, with τ300 = θ300 × 0.4788 Pa and γ̇300 = 511 s⁻¹.
+        Constitutive equation τ = K γ̇ⁿ.</p>
+      <p><b>Laminar annulus approximation:</b> concentric annulus is mapped to a slot of gap H = (Dh − Dp)/2 and mean
+        circumference 2πRm. The slot flow-rate relation is inverted by bisection to obtain pressure gradient. For
+        Bingham, q′ = (G H³ / 12μp)[1 − 1.5B + 0.5B³], B = τy/(GH/2), when B &lt; 1. For Power Law, q′ =
+        [2n/(2n+1)](G/(2K))^(1/n)(H/2)^((2n+1)/n).</p>
+      <p><b>Turbulent approximation:</b> Dodge–Metzner-type implicit Fanning friction-factor equation is solved
+        iteratively for Power Law. Bingham is approximated by a local apparent Power Law (n=1) using wall apparent
+        viscosity. Fanning factor is converted to Darcy factor (fD=4fF); ΔP = fD(L/Dhyd)(ρV²/2).</p>
+      <p><b>ECD:</b> ECD = MW + ΔPann/(0.052 × TVD), with MW in ppg, ΔP in psi and TVD in ft.</p>
+
+    <div class="panel">
+      <h2>Built-in worked example / validation checks</h2>
+      <p>Defaults: MW 10.5 ppg, Q 400 gpm, hole 8.5 in, pipe OD 5 in, TVD 10,000 ft, θ600=60, θ300=40, θ3=8. The app
+        calculates both models from these inputs. Change one input at a time and confirm: (1) Q→0 gives ECD approaching
+        static MW; (2) increasing Q increases ΔP and ECD; (3) increasing TVD while holding section pressure loss fixed
+        reduces the ECD increment; (4) Dh must exceed Dp; (5) all dimensions and flow inputs must be positive; (6) θ600
+        must exceed θ300 &gt; 0 and PV, YP, n, K must be physically valid.</p>
+      <div id="checks" class="muted"></div>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
